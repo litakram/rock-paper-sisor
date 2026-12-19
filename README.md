@@ -1,5 +1,7 @@
 # Démonstration : Pierre · Feuille · Ciseaux contre un robot
 
+**Jouer en ligne : https://estc-game.streamlit.app**
+
 Un jeu dans le navigateur : un robot affronte le joueur, un décompte vocal « Pierre… Feuille… Ciseaux… Shoot ! » se lance, la caméra prend la photo au « Shoot », et un modèle scikit-learn (SVM) reconnaît le geste.
 
 ## Déroulement d'une partie
