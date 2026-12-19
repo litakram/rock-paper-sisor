@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pierre, feuille, ciseaux</title>
+<link rel="stylesheet" href="jeu.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ CHARGEMENT ============ -->
+  <section id="ecran-chargement" class="ecran actif" aria-label="Chargement">
+    <div class="chargement-visuel">
+      <div class="chargement-lumiere"></div>
+      <img class="logo" src="assets/logo_rps.png" alt="Pierre, feuille, ciseaux">
+    </div>
+    <div class="chargement-barre"><div class="chargement-remplissage"></div></div>
+    <p class="chargement-texte" id="chargement-texte">Préparation de la partie</p>
+  </section>
+
+  <!-- ============ ACCUEIL ============ -->
+  <section id="ecran-accueil" class="ecran" aria-label="Accueil">
+    <div class="accueil">
+      <div class="accueil-visuel"><img class="logo" src="assets/logo_rps.png" alt=""></div>
+      <div class="accueil-texte">
+        <p class="sur-titre">Projet de machine learning · scikit-learn</p>
+        <h1 class="titre">Pierre, feuille, ciseaux contre un robot</h1>
+        <p class="sous-titre">Une IA reconnaît ta main à la caméra. Lance la partie une fois : les manches s'enchaînent toutes seules.</p>
+
+        <ol class="regles">
+          <li><span class="num">1</span>Place ta main face à la caméra</li>
+          <li><span class="num">2</span>Écoute « pierre, feuille, ciseaux »</li>
+          <li><span class="num">3</span>Au « shoot », montre ton geste</li>
+        </ol>
+
+        <div class="reglage">
+          <span class="reglage-label" id="label-objectif">Victoires pour gagner</span>
+          <div class="segment" role="radiogroup" aria-labelledby="label-objectif">
+            <button class="choix" data-objectif="1" role="radio" aria-checked="false">1</button>
+            <button class="choix actif" data-objectif="3" role="radio" aria-checked="true">3</button>
+            <button class="choix" data-objectif="5" role="radio" aria-checked="false">5</button>
+          </div>
+        </div>
+
+        <div class="accueil-actions">
+          <button id="btn-jouer" class="btn btn-principal">Commencer la partie</button>
+          <button id="btn-labo" class="btn btn-lien">Labo IA</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ARÈNE ============ -->
+  <section id="ecran-arene" class="ecran" aria-label="Partie">
+    <header class="barre-haut">
+      <div class="marque">
+        <span class="pastilles"><i class="p-pierre"></i><i class="p-feuille"></i><i class="p-ciseaux"></i></span>
+        Pierre · Feuille · Ciseaux
+      </div>
+      <div class="tableau-score">
+        <div class="score-ligne">
+          <span class="score-nom">Toi</span>
+          <span class="score-valeur" id="score-joueur">0</span>
+          <span class="score-tiret">—</span>
+          <span class="score-valeur" id="score-robot">0</span>
+          <span class="score-nom">Robot</span>
+        </div>
+        <div class="score-meta" id="score-meta">Manche 1 · premier à 3</div>
+      </div>
+      <div class="outils">
+        <button id="btn-pause" class="icone" title="Pause (Espace)" aria-label="Mettre en pause">
+          <svg class="ic-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>
+          <svg class="ic-lecture" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg>
+        </button>
+        <button id="btn-son" class="icone" title="Son" aria-label="Couper ou activer le son">
+          <svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path class="ondes" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="muet" d="M16 9l6 6M22 9l-6 6"/></svg>
+        </button>
+        <button id="btn-menu" class="icone" title="Quitter la partie" aria-label="Quitter la partie">
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="arene">
+      <!-- Robot -->
+      <section class="carte carte-robot" aria-label="Robot">
+        <div class="carte-entete"><span>Robot</span><span class="entete-info" id="robot-info">attend</span></div>
+        <p class="bulle" id="bulle-robot" aria-live="polite"></p>
+        <div class="scene-robot">
+          <svg id="robot" class="etat-cache expr-neutre" viewBox="0 0 440 440" role="img" aria-label="Robot adversaire">
+            <ellipse cx="200" cy="426" rx="104" ry="8" fill="#1f1b16" opacity=".08"/>
+            <g class="corps">
+              <!-- bras caché derrière la tête -->
+              <g id="bras-arriere" class="encre">
+                <path d="M282 252 L330 188 L256 122" fill="none" stroke-width="22" stroke="#e4ddd0" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M282 252 L330 188 L256 122" fill="none" stroke-width="4" stroke="#1f1b16" stroke-linecap="round" stroke-linejoin="round" opacity=".18"/>
+                <circle cx="330" cy="188" r="14" class="piece"/>
+                <circle cx="254" cy="120" r="24" class="piece"/>
+              </g>
+              <line x1="200" y1="66" x2="200" y2="36" stroke="#1f1b16" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="200" cy="30" r="8" class="antenne"/>
+              <g class="tete">
+                <rect x="92" y="112" width="20" height="46" rx="8" class="piece-sombre"/>
+                <rect x="288" y="112" width="20" height="46" rx="8" class="piece-sombre"/>
+                <rect x="110" y="64" width="180" height="144" rx="36" class="piece"/>
+                <rect x="130" y="92" width="140" height="84" rx="22" fill="#1f1b16"/>
+                <g class="yeux yeux-neutre"><rect x="156" y="114" width="24" height="36" rx="12"/><rect x="220" y="114" width="24" height="36" rx="12"/></g>
+                <g class="yeux yeux-focus"><rect x="153" y="128" width="30" height="10" rx="5"/><rect x="217" y="128" width="30" height="10" rx="5"/></g>
+                <g class="yeux yeux-content trait"><path d="M156 142 Q168 120 180 142"/><path d="M220 142 Q232 120 244 142"/></g>
+                <g class="yeux yeux-triste"><rect x="158" y="128" width="22" height="22" rx="11"/><rect x="220" y="128" width="22" height="22" rx="11"/><path class="trait" d="M152 120 L182 110"/><path class="trait" d="M248 120 L218 110"/></g>
+                <g class="yeux yeux-confus"><rect x="156" y="114" width="24" height="36" rx="12"/><path class="trait" d="M216 134 L246 134"/></g>
+                <rect class="bouche bouche-neutre" x="176" y="188" width="48" height="6" rx="3" fill="#1f1b16"/>
+                <path class="bouche bouche-content" d="M174 186 Q200 204 226 186" fill="none" stroke="#1f1b16" stroke-width="5" stroke-linecap="round"/>
+                <path class="bouche bouche-triste" d="M176 198 Q200 182 224 198" fill="none" stroke="#1f1b16" stroke-width="5" stroke-linecap="round"/>
+              </g>
+              <rect x="178" y="206" width="44" height="20" rx="6" class="piece-sombre"/>
+              <rect x="118" y="222" width="164" height="146" rx="32" class="piece"/>
+              <rect x="148" y="246" width="104" height="60" rx="14" fill="#1f1b16"/>
+              <circle class="voyant v0" cx="174" cy="276" r="8"/>
+              <circle class="voyant v1" cx="200" cy="276" r="8"/>
+              <circle class="voyant v2" cx="226" cy="276" r="8"/>
+              <rect x="140" y="336" width="120" height="8" rx="4" class="piece-sombre"/>
+              <!-- bras au repos -->
+              <path d="M120 256 L84 312 L96 360" fill="none" stroke-width="22" stroke="#e4ddd0" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="84" cy="312" r="14" class="piece"/>
+              <circle cx="98" cy="368" r="20" class="piece"/>
+              <rect x="150" y="364" width="30" height="46" rx="10" class="piece-sombre"/>
+              <rect x="220" y="364" width="30" height="46" rx="10" class="piece-sombre"/>
+              <rect x="136" y="402" width="54" height="18" rx="9" class="piece"/>
+              <rect x="210" y="402" width="54" height="18" rx="9" class="piece"/>
+              <!-- bras révélé, qui tient le geste -->
+              <g id="bras-avant">
+                <path d="M282 252 Q342 286 352 214" fill="none" stroke-width="22" stroke="#e4ddd0" stroke-linecap="round"/>
+                <path d="M282 252 Q342 286 352 214" fill="none" stroke-width="4" stroke="#1f1b16" stroke-linecap="round" opacity=".18"/>
+                <circle cx="282" cy="252" r="12" class="piece"/>
+                <circle cx="356" cy="146" r="74" fill="#fdfbf7" stroke="#1f1b16" stroke-width="4"/>
+                <image id="geste-robot" href="assets/geste_pierre.png" x="286" y="76" width="140" height="140"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <!-- Joueur -->
+      <section class="carte carte-joueur" aria-label="Toi">
+        <div class="carte-entete"><span>Toi</span><span class="entete-info" id="camera-etat"><i class="point"></i><b id="camera-etat-texte">caméra en attente</b></span></div>
+        <div class="camera" id="camera">
+          <video id="video" autoplay playsinline muted></video>
+          <img id="photo" alt="Photo choisie">
+          <canvas id="gel"></canvas>
+          <canvas id="squelette"></canvas>
+          <div class="cadre-main" id="cadre-main"></div>
+          <div class="flash" id="flash"></div>
+          <div class="analyse" id="analyse"><span>Analyse de ta main</span></div>
+          <div class="etiquette-geste" id="badge-joueur"></div>
+          <div class="camera-message" id="camera-message">
+            <p id="camera-message-texte">Autorise la caméra pour jouer.</p>
+            <button id="btn-photo" class="btn btn-secondaire">Choisir une photo de ma main</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Décompte et IA -->
+      <section class="carte carte-decompte" aria-label="Décompte">
+        <ol class="mots" id="mots">
+          <li class="mot"><img src="assets/geste_pierre.png" alt=""><span>Pierre</span></li>
+          <li class="mot"><img src="assets/geste_feuille.png" alt=""><span>Feuille</span></li>
+          <li class="mot"><img src="assets/geste_ciseaux.png" alt=""><span>Ciseaux</span></li>
+          <li class="mot mot-shoot"><i class="declencheur"></i><span>Shoot</span></li>
+        </ol>
+        <div class="ia">
+          <div class="ia-titre">Ce que voit l'IA</div>
+          <div class="ia-lignes" id="ia-lignes"></div>
+          <p class="ia-note" id="ia-note">21 points de la main, puis un SVM scikit-learn</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="barre-bas">
+      <div class="resultat" id="resultat" aria-live="polite">
+        <div class="resultat-ligne"><span class="resultat-titre" id="resultat-titre"></span><span class="puce" id="resultat-puce"></span></div>
+        <div class="resultat-detail" id="resultat-detail"></div>
+      </div>
+      <div class="suite" id="suite">
+        <div class="suite-texte" id="suite-texte"></div>
+        <div class="suite-piste"><div class="suite-rempli" id="suite-rempli"></div></div>
+      </div>
+      <button id="btn-pause-bas" class="btn btn-secondaire">Pause</button>
+    </footer>
+  </section>
+
+  <!-- ============ FIN DE PARTIE ============ -->
+  <div class="voile" id="fin" role="dialog" aria-modal="true" aria-labelledby="fin-titre">
+    <div class="carte-fin">
+      <img class="fin-visuel" id="fin-visuel" src="assets/logo_rps.png" alt="">
+      <h2 id="fin-titre"></h2>
+      <p id="fin-texte"></p>
+      <div class="fin-actions">
+        <button id="btn-rejouer" class="btn btn-principal">Revanche</button>
+        <button id="btn-retour-menu" class="btn btn-secondaire">Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="confettis" aria-hidden="true"></canvas>
+  <input type="file" id="fichier-photo" accept="image/*" hidden>
+</div>
+<script src="jeu.js"></script>
+</body>
+</html>
