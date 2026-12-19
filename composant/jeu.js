@@ -74,7 +74,7 @@ const etat = {
 /* ---------- 5. Hauteur du cadre ---------- */
 function ajusterHauteur() {
   let h = 800;
-  try { h = Math.max(680, window.parent.innerHeight - 16); } catch (e) { /* valeur par défaut */ }
+  try { h = Math.max(window.parent.innerWidth <= 640 ? 560 : 680, window.parent.innerHeight - 16); } catch (e) { /* valeur par défaut */ }
   document.documentElement.style.setProperty("--h", h + "px");
   Streamlit.hauteur(h);
   redimensionnerCanvas();
